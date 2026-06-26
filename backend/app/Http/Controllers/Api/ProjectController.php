@@ -30,8 +30,9 @@ class ProjectController extends Controller
                 'code'     => Present::projectCode($p->name),
                 'color'    => $p->color ?: '#1B2D4F',
                 'name'     => $p->name,
-                'sub'      => trim(($p->category ? $p->category . ' · ' : '') . "PM: $pmName"),
-                'status'      => $band['status'],
+                'category' => $p->category,
+                'pmName'   => $pmName,
+                'statusKey'   => $band['statusKey'],
                 'statusBg'    => $band['statusBg'],
                 'statusColor' => $band['valueColor'],
                 'progress'      => $progress,
@@ -39,15 +40,15 @@ class ProjectController extends Controller
                 'barFrom'       => $band['barFrom'],
                 'barTo'         => $band['barTo'],
                 'budget' => [
-                    'used'  => '$' . number_format($spent),
-                    'total' => '$' . number_format($budget),
-                    'pct'   => $budgetPct,
-                    'note'  => "$budgetPct% used · $" . number_format($remaining) . ' remaining',
-                    'due'   => $p->end_date ? date('M j, Y', strtotime($p->end_date)) : 'TBD',
+                    'used'      => '$' . number_format($spent),
+                    'total'     => '$' . number_format($budget),
+                    'pct'       => $budgetPct,
+                    'remaining' => '$' . number_format($remaining),
+                    'dueDate'   => $p->end_date,   // raw ISO; formatted client-side
                 ],
                 'milestones' => $this->milestones((int) $p->id),
                 'team'       => $this->team((int) $p->id),
-                'note'       => $this->note($p->status, $band['status']),
+                'note'       => $this->note($p->status, $band['statusKey']),
                 'faded'      => $p->status === 'on_hold',
             ];
         });
@@ -86,17 +87,18 @@ class ProjectController extends Controller
             'initials' => Present::initials($u->first_name, $u->last_name),
             'color'    => Present::userColor((int) $u->id),
             'name'     => trim("$u->first_name $u->last_name"),
-            'role'     => $u->role === 'project_manager' ? 'Lead' : ($u->job_title ?: 'Member'),
+            'isLead'   => $u->role === 'project_manager',
+            'jobTitle' => $u->job_title ?: 'Member',   // data; shown when not a lead
         ])->all();
     }
 
-    private function note(string $status, string $band): ?array
+    private function note(string $status, string $bandKey): ?array
     {
         if ($status === 'on_hold') {
-            return ['text' => 'Paused — awaiting client sign-off to resume', 'bg' => '#F8FAFC', 'color' => '#64748B'];
+            return ['key' => 'paused', 'bg' => '#F8FAFC', 'color' => '#64748B'];
         }
-        if ($band === 'At Risk' || $band === 'Critical') {
-            return ['text' => 'Deadline risk — review schedule', 'bg' => '#FEF3C7', 'color' => '#D97706'];
+        if ($bandKey === 'at_risk' || $bandKey === 'critical') {
+            return ['key' => 'deadlineRisk', 'bg' => '#FEF3C7', 'color' => '#D97706'];
         }
         return null;
     }

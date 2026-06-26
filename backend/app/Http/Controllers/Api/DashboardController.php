@@ -61,10 +61,10 @@ class DashboardController extends Controller
         }
 
         return [
-            'activeProjects' => ['value' => $activeProjects, 'delta' => "+$newThisMonth this month"],
-            'dueToday'       => ['value' => $dueToday, 'delta' => "$overdue overdue"],
-            'teamMembers'    => ['value' => $teamMembers, 'delta' => "$online online now"],
-            'sprint'         => ['value' => $sprintPct, 'label' => $sprintLabel],
+            'activeProjects' => ['value' => $activeProjects, 'newThisMonth' => $newThisMonth],
+            'dueToday'       => ['value' => $dueToday, 'overdue' => $overdue],
+            'teamMembers'    => ['value' => $teamMembers, 'online' => $online],
+            'sprint'         => ['value' => $sprintPct, 'sprintName' => $sprint->name ?? null, 'daysLeft' => $daysLeft],
         ];
     }
 
@@ -87,7 +87,7 @@ class DashboardController extends Controller
             return [
                 'id'    => (int) $t->id,
                 'title' => $t->title,
-                'meta'  => $this->dueMeta($t->due_date, $today, $urgent),
+                'due'   => $t->due_date,        // raw ISO date (or null); localized client-side
                 'done'  => $done,
                 'urgent' => $urgent,
             ];
@@ -98,16 +98,6 @@ class DashboardController extends Controller
             'completed' => $items->where('done', true)->count(),
             'total'     => $items->count(),
         ];
-    }
-
-    private function dueMeta(?string $due, string $today, bool $urgent): string
-    {
-        if (!$due) {
-            return 'No due date';
-        }
-        $label = $due === $today ? 'Today'
-            : ($due === date('Y-m-d', strtotime($today . ' +1 day')) ? 'Tomorrow' : Present::shortDate($due));
-        return $urgent ? "$label · Urgent" : $label;
     }
 
     private function activity(): array
@@ -124,21 +114,21 @@ class DashboardController extends Controller
             ]);
 
         return $rows->map(function ($r) {
-            $name = trim("$r->first_name $r->last_name");
-            $verb = match ($r->action) {
+            // Normalize to a stable verb key the frontend localizes.
+            $actionKey = match ($r->action) {
                 'status_changed' => $r->new_value === 'Done' ? 'completed' : 'moved',
-                'commented'      => 'commented on',
-                'assignee_added' => 'was assigned to',
+                'commented'      => 'commented',
+                'assignee_added' => 'assignee_added',
                 'created'        => 'created',
                 default          => 'updated',
             };
             return [
                 'initials' => Present::initials($r->first_name, $r->last_name),
                 'color'    => Present::userColor((int) $r->uid),
-                'name'     => $name,
-                'verb'     => $verb,
+                'name'     => trim("$r->first_name $r->last_name"),
+                'action'   => $actionKey,
                 'target'   => $r->task_title,
-                'time'     => Present::ago($r->created_at),
+                'at'       => $r->created_at,   // raw timestamp; relative time localized client-side
             ];
         })->values()->all();
     }
@@ -157,7 +147,7 @@ class DashboardController extends Controller
             return [
                 'name'       => $this->shortName($p->name),
                 'pct'        => $progress,
-                'status'     => $band['status'],
+                'statusKey'  => $band['statusKey'],
                 'valueColor' => $band['valueColor'],
                 'statusBg'   => $band['statusBg'],
                 'from'       => $band['barFrom'],
@@ -190,9 +180,9 @@ class DashboardController extends Controller
 
         $mapped = $rows->map(function ($r) use ($max, $currentUserId) {
             $count = (int) $r->active_tasks;
-            $tag = $count >= 6 ? ['High', '#DC2626', '#FEF2F2']
-                : ($count >= 4 ? ['Med', '#D97706', '#FFFBEB']
-                : ($count >= 1 ? ['OK', '#16A34A', '#F0FDF4'] : ['Low', '#16A34A', '#F0FDF4']));
+            $tag = $count >= 6 ? ['high', '#DC2626', '#FEF2F2']
+                : ($count >= 4 ? ['med', '#D97706', '#FFFBEB']
+                : ($count >= 1 ? ['ok', '#16A34A', '#F0FDF4'] : ['low', '#16A34A', '#F0FDF4']));
             return [
                 'id'        => (int) $r->id,
                 'initials'  => Present::initials($r->first_name, $r->last_name),
@@ -200,7 +190,7 @@ class DashboardController extends Controller
                 'color'     => Present::userColor((int) $r->id),
                 'tasks'     => $count,
                 'pct'       => (int) round($count / $max * 100),
-                'tag'       => $tag[0],
+                'tagKey'    => $tag[0],
                 'tagColor'  => $tag[1],
                 'tagBg'     => $tag[2],
                 'you'       => (int) $r->id === $currentUserId,

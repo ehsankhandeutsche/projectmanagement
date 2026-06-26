@@ -55,18 +55,18 @@ export interface AppUser {
 
 export interface DashboardData {
   stats: {
-    activeProjects: { value: number; delta: string }
-    dueToday: { value: number; delta: string }
-    teamMembers: { value: number; delta: string }
-    sprint: { value: number; label: string }
+    activeProjects: { value: number; newThisMonth: number }
+    dueToday: { value: number; overdue: number }
+    teamMembers: { value: number; online: number }
+    sprint: { value: number; sprintName: string | null; daysLeft: number }
   }
   myTasks: {
-    items: { id: number; title: string; meta: string; done: boolean; urgent: boolean }[]
+    items: { id: number; title: string; due: string | null; done: boolean; urgent: boolean }[]
     completed: number
     total: number
   }
-  activity: { initials: string; color: string; name: string; verb: string; target: string; time: string }[]
-  health: { name: string; pct: number; status: string; valueColor: string; statusBg: string; from: string; to: string }[]
+  activity: { initials: string; color: string; name: string; action: string; target: string; at: string }[]
+  health: { name: string; pct: number; statusKey: string; valueColor: string; statusBg: string; from: string; to: string }[]
   workload: {
     id: number
     initials: string
@@ -74,7 +74,7 @@ export interface DashboardData {
     color: string
     tasks: number
     pct: number
-    tag: string
+    tagKey: string
     tagColor: string
     tagBg: string
     you: boolean
@@ -86,18 +86,19 @@ export interface ProjectCard {
   code: string
   color: string
   name: string
-  sub: string
-  status: string
+  category: string | null
+  pmName: string
+  statusKey: string
   statusBg: string
   statusColor: string
   progress: number
   progressColor: string
   barFrom: string
   barTo: string
-  budget: { used: string; total: string; pct: number; note: string; due: string }
+  budget: { used: string; total: string; pct: number; remaining: string; dueDate: string | null }
   milestones: { label: string; state: 'done' | 'active' | 'todo' }[]
-  team: { initials: string; color: string; name: string; role: string }[]
-  note: { text: string; bg: string; color: string } | null
+  team: { initials: string; color: string; name: string; isLead: boolean; jobTitle: string }[]
+  note: { key: 'paused' | 'deadlineRisk'; bg: string; color: string } | null
   faded: boolean
 }
 
@@ -121,7 +122,7 @@ export interface BoardData {
 }
 
 export interface NotificationData {
-  items: { title: string; body: string; time: string; bg: string; accent: string; read: boolean }[]
+  items: { title: string; body: string; at: string; bg: string; accent: string; read: boolean }[]
   unread: number
 }
 
@@ -131,6 +132,7 @@ export interface TeamMember {
   name: string
   color: string
   role: string
+  roleKey: string
   jobTitle: string
   department: string
   email: string
@@ -146,9 +148,17 @@ export interface TeamData {
 }
 
 export interface ReportsData {
-  summary: { label: string; value: string; delta: string; deltaPositive: boolean; icon: 'velocity' | 'completion' | 'budget' | 'cycle' }[]
+  summary: {
+    key: 'avgVelocity' | 'completion' | 'budgetUsed' | 'avgCycleTime'
+    unit: 'pts' | 'pct' | 'd'
+    valueNum: number
+    deltaKey: 'vsLast' | 'thisSprint' | 'onPlan' | 'faster'
+    deltaValue: number | null
+    deltaPositive: boolean
+    icon: 'velocity' | 'completion' | 'budget' | 'cycle'
+  }[]
   burndown: { day: string; ideal: number; actual: number | null }[]
   velocity: { sprint: string; committed: number; completed: number }[]
   budget: { project: string; allocated: number; spent: number; color: string }[]
-  taskDistribution: { label: string; value: number; color: string }[]
+  taskDistribution: { key: string; label: string; value: number; color: string }[]
 }

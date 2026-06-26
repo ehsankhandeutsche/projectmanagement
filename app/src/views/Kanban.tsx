@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Calendar, Check, Hand } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { api, type BoardCard, type ColumnKey } from '../api'
 import { useFetch } from '../hooks'
 import { ErrorState, Loading } from '../components/StateView'
+import { shortDate } from '../i18n/format'
 
 type Board = Record<ColumnKey, BoardCard[]>
 
 interface ColumnMeta {
   key: ColumnKey
-  title: string
   dot: string
   badgeBg: string
   badgeColor: string
@@ -20,10 +21,10 @@ interface ColumnMeta {
 }
 
 const COLUMNS: ColumnMeta[] = [
-  { key: 'todo', title: 'Backlog', dot: '#64748B', badgeBg: '#E2E8F0', badgeColor: '#64748B', tagBg: '#F1F5F9', tagColor: '#64748B', hlBorder: '#2563EB', hlBg: '#EFF6FF' },
-  { key: 'in_progress', title: 'In Progress', dot: '#2563EB', badgeBg: '#DBEAFE', badgeColor: '#2563EB', tagBg: '#EFF6FF', tagColor: '#2563EB', hlBorder: '#2563EB', hlBg: '#EFF6FF' },
-  { key: 'review', title: 'In Review', dot: '#D97706', badgeBg: '#FFFBEB', badgeColor: '#D97706', tagBg: '#FFFBEB', tagColor: '#D97706', hlBorder: '#D97706', hlBg: '#FFFBEB' },
-  { key: 'done', title: 'Done', dot: '#16A34A', badgeBg: '#F0FDF4', badgeColor: '#16A34A', tagBg: '#F0FDF4', tagColor: '#16A34A', hlBorder: '#16A34A', hlBg: '#F0FDF4', done: true },
+  { key: 'todo', dot: '#64748B', badgeBg: '#E2E8F0', badgeColor: '#64748B', tagBg: '#F1F5F9', tagColor: '#64748B', hlBorder: '#2563EB', hlBg: '#EFF6FF' },
+  { key: 'in_progress', dot: '#2563EB', badgeBg: '#DBEAFE', badgeColor: '#2563EB', tagBg: '#EFF6FF', tagColor: '#2563EB', hlBorder: '#2563EB', hlBg: '#EFF6FF' },
+  { key: 'review', dot: '#D97706', badgeBg: '#FFFBEB', badgeColor: '#D97706', tagBg: '#FFFBEB', tagColor: '#D97706', hlBorder: '#D97706', hlBg: '#FFFBEB' },
+  { key: 'done', dot: '#16A34A', badgeBg: '#F0FDF4', badgeColor: '#16A34A', tagBg: '#F0FDF4', tagColor: '#16A34A', hlBorder: '#16A34A', hlBg: '#F0FDF4', done: true },
 ]
 
 function emptyBoard(): Board {
@@ -31,12 +32,13 @@ function emptyBoard(): Board {
 }
 
 export default function Kanban({ userId }: { userId: number }) {
+  const { t, i18n } = useTranslation()
+  const lng = i18n.language
   const { data, loading, error, refetch } = useFetch(() => api.board(1), [])
   const [board, setBoard] = useState<Board>(emptyBoard)
   const [draggedId, setDraggedId] = useState<number | null>(null)
   const [dragOverCol, setDragOverCol] = useState<ColumnKey | null>(null)
 
-  // Sync local board whenever the server data changes.
   useEffect(() => {
     if (!data) return
     const next = emptyBoard()
@@ -44,16 +46,16 @@ export default function Kanban({ userId }: { userId: number }) {
     setBoard(next)
   }, [data])
 
-  if (loading) return <Loading label="Loading board…" />
-  if (error || !data) return <ErrorState message={error ?? 'No data'} onRetry={refetch} />
+  if (loading) return <Loading />
+  if (error || !data) return <ErrorState message={error ?? t('common.noData')} onRetry={refetch} />
 
   const total = COLUMNS.reduce((sum, c) => sum + board[c.key].length, 0)
   const criticalCount = Object.values(board)
     .flat()
-    .filter((t) => t.priority === 'Critical').length
+    .filter((task) => task.priority === 'Critical').length
 
   const findColumn = (id: number): ColumnKey | null =>
-    (Object.keys(board) as ColumnKey[]).find((k) => board[k].some((t) => t.id === id)) ?? null
+    (Object.keys(board) as ColumnKey[]).find((k) => board[k].some((task) => task.id === id)) ?? null
 
   const handleDrop = async (target: ColumnKey) => {
     setDragOverCol(null)
@@ -63,11 +65,10 @@ export default function Kanban({ userId }: { userId: number }) {
       setDraggedId(null)
       return
     }
-    const card = board[from].find((t) => t.id === draggedId)!
-    // Optimistic move
+    const card = board[from].find((task) => task.id === draggedId)!
     setBoard((prev) => ({
       ...prev,
-      [from]: prev[from].filter((t) => t.id !== draggedId),
+      [from]: prev[from].filter((task) => task.id !== draggedId),
       [target]: [...prev[target], card],
     }))
     const id = draggedId
@@ -75,7 +76,7 @@ export default function Kanban({ userId }: { userId: number }) {
     try {
       await api.moveTask(id, target, userId)
     } catch {
-      refetch() // revert to server truth on failure
+      refetch()
     }
   }
 
@@ -85,22 +86,22 @@ export default function Kanban({ userId }: { userId: number }) {
       <div className="mb-4 flex flex-shrink-0 items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="rounded-[8px] bg-navy px-[13px] py-[6px] text-[12px] font-bold text-white">
-            All Tasks ({total})
+            {t('kanban.allTasks', { count: total })}
           </div>
           <div className="cursor-pointer rounded-[8px] border border-[#E5E9F0] bg-white px-[13px] py-[6px] text-[12px] text-[#64748B]">
-            My Tasks
+            {t('kanban.myTasks')}
           </div>
           <div className="cursor-pointer rounded-[8px] border border-[#FECACA] bg-[#FEF2F2] px-[13px] py-[6px] text-[12px] font-bold text-[#DC2626]">
-            Critical ({criticalCount})
+            {t('kanban.critical', { count: criticalCount })}
           </div>
         </div>
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-[5px] text-[12px] text-[#94A3B8]">
             <Hand size={13} strokeWidth={2} className="text-gold" />
-            Drag cards to update status
+            {t('kanban.dragHint')}
           </div>
           <button className="cursor-pointer rounded-[8px] bg-navy px-4 py-2 text-[12px] font-bold text-white">
-            + Add Task
+            {t('kanban.addTask')}
           </button>
         </div>
       </div>
@@ -137,7 +138,7 @@ export default function Kanban({ userId }: { userId: number }) {
               >
                 <div className="flex items-center gap-2">
                   <div className="h-[9px] w-[9px] rounded-full" style={{ background: col.dot }} />
-                  <span className="text-[12.5px] font-extrabold text-[#334155]">{col.title}</span>
+                  <span className="text-[12.5px] font-extrabold text-[#334155]">{t(`columns.${col.key}`)}</span>
                 </div>
                 <span
                   className="rounded-[10px] px-[9px] py-[2px] text-[10.5px] font-extrabold"
@@ -174,7 +175,7 @@ export default function Kanban({ userId }: { userId: number }) {
                           className="rounded-[5px] px-2 py-[2px] text-[10px] font-extrabold tracking-[0.3px]"
                           style={{ background: task.pBg, color: task.pColor }}
                         >
-                          {task.priority}
+                          {t(`priority.${task.priority.toLowerCase()}`)}
                         </span>
                         <span
                           className="rounded-[5px] px-[7px] py-[2px] text-[10px]"
@@ -203,12 +204,12 @@ export default function Kanban({ userId }: { userId: number }) {
                           {col.done ? (
                             <>
                               <Check size={10} strokeWidth={2.5} className="text-[#22C55E]" />
-                              Done {task.due}
+                              {t('kanban.donePrefix', { date: shortDate(task.due, lng) })}
                             </>
                           ) : (
                             <>
                               <Calendar size={10} strokeWidth={2} className="text-[#94A3B8]" />
-                              {task.due}
+                              {shortDate(task.due, lng)}
                             </>
                           )}
                         </div>

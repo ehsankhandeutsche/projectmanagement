@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Bell, ChevronDown, LogOut, Search, Settings, User } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { api, type AppUser, type NotificationData } from '../api'
 import { useFetch } from '../hooks'
+import { relativeTime } from '../i18n/format'
+import LanguageSwitcher from './LanguageSwitcher'
 
 interface TopbarProps {
   title: string
@@ -14,13 +17,13 @@ interface TopbarProps {
 type DropdownId = 'role' | 'notif' | 'profile' | null
 
 export default function Topbar({ title, subtitle, user, onSwitchUser, onLogout }: TopbarProps) {
+  const { t, i18n } = useTranslation()
   const [open, setOpen] = useState<DropdownId>(null)
   const ref = useRef<HTMLDivElement>(null)
 
   const { data: usersData } = useFetch(() => api.users(), [])
   const { data: notif } = useFetch<NotificationData>(() => api.notifications(user.id), [user.id])
 
-  // Close dropdowns on outside click.
   useEffect(() => {
     const onDoc = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(null)
@@ -59,10 +62,13 @@ export default function Topbar({ title, subtitle, user, onSwitchUser, onLogout }
         />
         <input
           type="text"
-          placeholder="Search tasks, projects…"
+          placeholder={t('topbar.searchPlaceholder')}
           className="w-[210px] rounded-[9px] border border-[#E5E9F0] bg-[#F8FAFC] py-2 pl-8 pr-[14px] text-[12.5px] text-[#334155] outline-none transition-colors focus:border-[#C8A84B]"
         />
       </div>
+
+      {/* Language */}
+      <LanguageSwitcher />
 
       {/* Notifications */}
       <div className="relative flex-shrink-0">
@@ -78,10 +84,10 @@ export default function Topbar({ title, subtitle, user, onSwitchUser, onLogout }
         {open === 'notif' && (
           <div className="absolute right-0 top-[calc(100%+8px)] z-[200] w-[310px] animate-dropIn overflow-hidden rounded-[13px] border border-[#E5E9F0] bg-white shadow-[0_12px_40px_rgba(0,0,0,0.13)]">
             <div className="flex items-center justify-between border-b border-[#F1F5F9] px-4 py-[13px]">
-              <span className="text-[13.5px] font-bold text-navy">Notifications</span>
+              <span className="text-[13.5px] font-bold text-navy">{t('topbar.notifications')}</span>
               {unread > 0 && (
                 <span className="rounded-[10px] bg-[#EF4444] px-[7px] py-[2px] text-[10px] font-bold text-white">
-                  {unread} new
+                  {t('topbar.newCount', { count: unread })}
                 </span>
               )}
             </div>
@@ -94,11 +100,11 @@ export default function Topbar({ title, subtitle, user, onSwitchUser, onLogout }
                 >
                   <div className="text-[12.5px] font-semibold text-navy">{n.title}</div>
                   <div className="mt-[2px] text-[11.5px] text-[#64748B]">{n.body}</div>
-                  <div className="mt-1 text-[10.5px] text-[#94A3B8]">{n.time}</div>
+                  <div className="mt-1 text-[10.5px] text-[#94A3B8]">{relativeTime(n.at, i18n.language)}</div>
                 </div>
               ))}
               {(notif?.items.length ?? 0) === 0 && (
-                <div className="px-4 py-6 text-center text-[12px] text-[#94A3B8]">You’re all caught up.</div>
+                <div className="px-4 py-6 text-center text-[12px] text-[#94A3B8]">{t('topbar.allCaughtUp')}</div>
               )}
             </div>
           </div>
@@ -117,13 +123,13 @@ export default function Topbar({ title, subtitle, user, onSwitchUser, onLogout }
           >
             {user.roleBadge}
           </div>
-          <span className="whitespace-nowrap text-[12.5px] font-semibold text-[#334155]">{user.roleLabel}</span>
+          <span className="whitespace-nowrap text-[12.5px] font-semibold text-[#334155]">{t(`role.${user.role}`)}</span>
           <ChevronDown size={11} strokeWidth={2.5} className="text-[#94A3B8]" />
         </button>
         {open === 'role' && (
           <div className="absolute right-0 top-[calc(100%+8px)] z-[200] w-[230px] animate-dropIn rounded-[12px] border border-[#E5E9F0] bg-white p-[6px] shadow-[0_12px_40px_rgba(0,0,0,0.13)]">
             <div className="px-[10px] pb-1 pt-[6px] text-[10px] font-bold tracking-[0.6px] text-[#94A3B8]">
-              SWITCH ROLE VIEW
+              {t('topbar.switchRole')}
             </div>
             {switchable.map((u) => (
               <div
@@ -142,7 +148,7 @@ export default function Topbar({ title, subtitle, user, onSwitchUser, onLogout }
                   {u.roleBadge}
                 </div>
                 <div>
-                  <div className="text-[12.5px] font-semibold text-[#334155]">{u.roleLabel}</div>
+                  <div className="text-[12.5px] font-semibold text-[#334155]">{t(`role.${u.role}`)}</div>
                   <div className="text-[10.5px] text-[#94A3B8]">{u.name}</div>
                 </div>
               </div>
@@ -165,7 +171,7 @@ export default function Topbar({ title, subtitle, user, onSwitchUser, onLogout }
           </div>
           <div>
             <div className="whitespace-nowrap text-[12px] font-bold leading-[1.2] text-[#334155]">{user.name}</div>
-            <div className="text-[10px] leading-[1.2] text-[#94A3B8]">{user.roleLabel}</div>
+            <div className="text-[10px] leading-[1.2] text-[#94A3B8]">{t(`role.${user.role}`)}</div>
           </div>
           <ChevronDown size={10} strokeWidth={2.5} className="ml-[2px] text-[#94A3B8]" />
         </div>
@@ -177,11 +183,11 @@ export default function Topbar({ title, subtitle, user, onSwitchUser, onLogout }
             </div>
             <div className="dropdown-item mt-1 flex cursor-pointer items-center gap-2 rounded-[7px] px-[10px] py-2 text-[12.5px] text-[#334155] transition-[background]">
               <User size={13} strokeWidth={2} className="text-[#64748B]" />
-              My Profile
+              {t('topbar.myProfile')}
             </div>
             <div className="dropdown-item flex cursor-pointer items-center gap-2 rounded-[7px] px-[10px] py-2 text-[12.5px] text-[#334155] transition-[background]">
               <Settings size={13} strokeWidth={2} className="text-[#64748B]" />
-              Settings
+              {t('topbar.settings')}
             </div>
             <div className="my-1 h-px bg-[#F1F5F9]" />
             <div
@@ -189,7 +195,7 @@ export default function Topbar({ title, subtitle, user, onSwitchUser, onLogout }
               className="dropdown-item flex cursor-pointer items-center gap-2 rounded-[7px] px-[10px] py-2 text-[12.5px] text-[#EF4444] transition-[background]"
             >
               <LogOut size={13} strokeWidth={2} className="text-[#EF4444]" />
-              Sign Out
+              {t('topbar.signOut')}
             </div>
           </div>
         )}

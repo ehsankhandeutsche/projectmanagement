@@ -1,7 +1,9 @@
 import { Check, ListFilter } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { api, type ProjectCard } from '../api'
 import { useFetch } from '../hooks'
 import { ErrorState, Loading } from '../components/StateView'
+import { longDate } from '../i18n/format'
 
 function MilestoneTimeline({ project }: { project: ProjectCard }) {
   const { milestones, color } = project
@@ -55,10 +57,11 @@ function MilestoneTimeline({ project }: { project: ProjectCard }) {
 }
 
 export default function Projects() {
+  const { t, i18n } = useTranslation()
   const { data, loading, error, refetch } = useFetch(() => api.projects(), [])
 
-  if (loading) return <Loading label="Loading projects…" />
-  if (error || !data) return <ErrorState message={error ?? 'No data'} onRetry={refetch} />
+  if (loading) return <Loading />
+  if (error || !data) return <ErrorState message={error ?? t('common.noData')} onRetry={refetch} />
 
   const projects = data.projects
 
@@ -66,15 +69,16 @@ export default function Projects() {
     <div className="animate-fadeUp">
       <div className="mb-[18px] flex items-center justify-between">
         <div className="text-[13px] text-[#64748B]">
-          Showing <strong className="text-[#334155]">{projects.length}</strong> active projects
+          {t('projects.showing')} <strong className="text-[#334155]">{projects.length}</strong>{' '}
+          {t('projects.activeProjects')}
         </div>
         <div className="flex gap-[10px]">
           <button className="flex cursor-pointer items-center gap-[6px] rounded-[8px] border border-[#E5E9F0] bg-white px-[14px] py-2 text-[12px] font-medium text-[#334155]">
             <ListFilter size={13} strokeWidth={2} className="text-[#64748B]" />
-            Filter
+            {t('projects.filter')}
           </button>
           <button className="cursor-pointer rounded-[8px] bg-navy px-4 py-2 text-[12px] font-bold text-white">
-            + New Project
+            {t('projects.newProject')}
           </button>
         </div>
       </div>
@@ -96,19 +100,22 @@ export default function Projects() {
               </div>
               <div className="flex-1">
                 <div className="text-[14px] font-extrabold text-navy">{p.name}</div>
-                <div className="text-[11.5px] text-[#94A3B8]">{p.sub}</div>
+                <div className="text-[11.5px] text-[#94A3B8]">
+                  {p.category ? `${p.category} · ` : ''}
+                  {t('projects.pm', { name: p.pmName })}
+                </div>
               </div>
               <div
                 className="flex-shrink-0 rounded-[10px] px-[11px] py-1 text-[11px] font-bold"
                 style={{ background: p.statusBg, color: p.statusColor }}
               >
-                {p.status}
+                {t(`status.${p.statusKey}`)}
               </div>
             </div>
 
             <div className="mb-[14px]">
               <div className="mb-[6px] flex justify-between">
-                <span className="text-[11.5px] text-[#64748B]">Progress</span>
+                <span className="text-[11.5px] text-[#64748B]">{t('projects.progress')}</span>
                 <span className="text-[11.5px] font-extrabold" style={{ color: p.progressColor }}>
                   {p.progress}%
                 </span>
@@ -128,9 +135,13 @@ export default function Projects() {
 
           {/* Middle: budget */}
           <div className="border-l border-[#F1F5F9] pl-6">
-            <div className="mb-[10px] text-[10.5px] font-bold tracking-[0.5px] text-[#94A3B8]">BUDGET TRACKER</div>
+            <div className="mb-[10px] text-[10.5px] font-bold tracking-[0.5px] text-[#94A3B8]">
+              {t('projects.budgetTracker')}
+            </div>
             <div className="text-[22px] font-black text-navy">{p.budget.used}</div>
-            <div className="mb-[10px] text-[11px] text-[#94A3B8]">of {p.budget.total} allocated</div>
+            <div className="mb-[10px] text-[11px] text-[#94A3B8]">
+              {t('projects.ofAllocated', { total: p.budget.total })}
+            </div>
             <div className="mb-[6px] h-2 overflow-hidden rounded-[4px] bg-[#EEF2F7]">
               <div
                 className="h-full rounded-[4px]"
@@ -138,16 +149,16 @@ export default function Projects() {
               />
             </div>
             <div className="text-[11px] font-semibold" style={{ color: p.statusColor }}>
-              {p.budget.note}
+              {t('projects.budgetNote', { pct: p.budget.pct, remaining: p.budget.remaining })}
             </div>
             <div className="mt-3 text-[11px] text-[#64748B]">
-              Due: <strong>{p.budget.due}</strong>
+              {t('projects.due')} <strong>{longDate(p.budget.dueDate, i18n.language)}</strong>
             </div>
           </div>
 
           {/* Right: team */}
           <div className="border-l border-[#F1F5F9] pl-6">
-            <div className="mb-[10px] text-[10.5px] font-bold tracking-[0.5px] text-[#94A3B8]">TEAM</div>
+            <div className="mb-[10px] text-[10.5px] font-bold tracking-[0.5px] text-[#94A3B8]">{t('projects.team')}</div>
             <div className="flex flex-col gap-2">
               {p.team.map((member, idx) => (
                 <div key={idx} className="flex items-center gap-2">
@@ -158,7 +169,7 @@ export default function Projects() {
                     {member.initials}
                   </div>
                   <span className="text-[12px] text-[#334155]">
-                    {member.name} <span className="text-[#94A3B8]">· {member.role}</span>
+                    {member.name} <span className="text-[#94A3B8]">· {member.isLead ? t('projects.lead') : member.jobTitle}</span>
                   </span>
                 </div>
               ))}
@@ -167,7 +178,7 @@ export default function Projects() {
                   className="mt-[6px] rounded-[8px] px-[10px] py-[7px] text-[11px] font-semibold leading-[1.4]"
                   style={{ background: p.note.bg, color: p.note.color }}
                 >
-                  {p.note.text}
+                  {p.note.key === 'paused' ? t('projects.notePaused') : t('projects.noteDeadlineRisk')}
                 </div>
               )}
             </div>

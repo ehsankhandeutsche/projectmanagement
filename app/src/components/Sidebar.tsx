@@ -1,4 +1,5 @@
 import { BarChart3, BookOpen, ChevronsLeft, Folder, Kanban, LayoutGrid, Settings, Users } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import type { AppUser } from '../api'
 import type { ModuleId } from '../types'
 
@@ -10,16 +11,17 @@ interface SidebarProps {
   onToggleCollapse: () => void
 }
 
-const NAV: { id: ModuleId; label: string; Icon: typeof LayoutGrid }[] = [
-  { id: 'dashboard', label: 'Dashboard', Icon: LayoutGrid },
-  { id: 'projects', label: 'Projects', Icon: Folder },
-  { id: 'tasks', label: 'Kanban Board', Icon: Kanban },
-  { id: 'team', label: 'Team', Icon: Users },
-  { id: 'reports', label: 'Reports', Icon: BarChart3 },
-  { id: 'guide', label: 'User Guide', Icon: BookOpen },
+const NAV: { id: ModuleId; Icon: typeof LayoutGrid }[] = [
+  { id: 'dashboard', Icon: LayoutGrid },
+  { id: 'projects', Icon: Folder },
+  { id: 'tasks', Icon: Kanban },
+  { id: 'team', Icon: Users },
+  { id: 'reports', Icon: BarChart3 },
+  { id: 'guide', Icon: BookOpen },
 ]
 
 export default function Sidebar({ collapsed, module, user, onNavigate, onToggleCollapse }: SidebarProps) {
+  const { t } = useTranslation()
   const expanded = !collapsed
 
   return (
@@ -35,10 +37,10 @@ export default function Sidebar({ collapsed, module, user, onNavigate, onToggleC
         {expanded && (
           <div className="animate-slideIn overflow-hidden">
             <div className="whitespace-nowrap text-[13px] font-extrabold leading-[1.2] tracking-[0.6px] text-white">
-              PEARLS
+              {t('common.appName').toUpperCase()}
             </div>
             <div className="whitespace-nowrap text-[9.5px] font-bold tracking-[1px] text-gold">
-              PROJECT MANAGEMENT
+              {t('common.appNameSub').toUpperCase()}
             </div>
           </div>
         )}
@@ -47,7 +49,7 @@ export default function Sidebar({ collapsed, module, user, onNavigate, onToggleC
       {/* Role badge */}
       {expanded && (
         <div className="mx-3 mt-3 animate-slideIn rounded-[9px] border border-white/[0.08] bg-white/[0.06] px-3 py-[9px]">
-          <div className="mb-[3px] text-[9.5px] font-semibold tracking-[0.7px] text-[#7A90A8]">SIGNED IN AS</div>
+          <div className="mb-[3px] text-[9.5px] font-semibold tracking-[0.7px] text-[#7A90A8]">{t('nav.signedInAs')}</div>
           <div className="flex items-center gap-2">
             <div
               className="flex h-[22px] w-[22px] flex-shrink-0 items-center justify-center rounded-full text-[8.5px] font-extrabold text-white"
@@ -62,7 +64,7 @@ export default function Sidebar({ collapsed, module, user, onNavigate, onToggleC
 
       {/* Nav */}
       <nav className="flex flex-1 flex-col gap-[2px] overflow-y-auto overflow-x-hidden px-2 pb-2 pt-[14px]">
-        {NAV.map(({ id, label, Icon }) => {
+        {NAV.map(({ id, Icon }) => {
           const active = module === id
           return (
             <div
@@ -77,7 +79,7 @@ export default function Sidebar({ collapsed, module, user, onNavigate, onToggleC
                   className="whitespace-nowrap text-[13px]"
                   style={{ color: active ? '#C8A84B' : '#B0C4D8', fontWeight: active ? 600 : 400 }}
                 >
-                  {label}
+                  {t(`nav.${id}`)}
                 </span>
               )}
             </div>
@@ -90,7 +92,7 @@ export default function Sidebar({ collapsed, module, user, onNavigate, onToggleC
         {/* Settings */}
         <div className="subnav-item flex cursor-pointer items-center gap-[10px] rounded-[9px] px-[11px] py-[10px] transition-[background] duration-150">
           <Settings size={17} strokeWidth={2} className="flex-shrink-0 text-[#7A90A8]" />
-          {expanded && <span className="whitespace-nowrap text-[13px] text-[#7A90A8]">Settings</span>}
+          {expanded && <span className="whitespace-nowrap text-[13px] text-[#7A90A8]">{t('nav.settings')}</span>}
         </div>
       </nav>
 

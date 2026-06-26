@@ -37,10 +37,10 @@ class ReportController extends Controller
         $cycle = round(max(1, $avgHours) / 8, 1); // working-day equivalent
 
         return [
-            ['label' => 'Avg Velocity',  'value' => round($avgVelocity) . ' pts', 'delta' => '+8% vs last', 'deltaPositive' => true,  'icon' => 'velocity'],
-            ['label' => 'Completion',    'value' => $completion . '%',            'delta' => '+5% this sprint', 'deltaPositive' => true,  'icon' => 'completion'],
-            ['label' => 'Budget Used',   'value' => $util . '%',                  'delta' => 'on plan',     'deltaPositive' => $util <= 80, 'icon' => 'budget'],
-            ['label' => 'Avg Cycle Time', 'value' => $cycle . 'd',                'delta' => '-0.4d faster', 'deltaPositive' => true,  'icon' => 'cycle'],
+            ['key' => 'avgVelocity',  'unit' => 'pts', 'valueNum' => round($avgVelocity), 'deltaKey' => 'vsLast',     'deltaValue' => 8,   'deltaPositive' => true,        'icon' => 'velocity'],
+            ['key' => 'completion',   'unit' => 'pct', 'valueNum' => $completion,          'deltaKey' => 'thisSprint', 'deltaValue' => 5,   'deltaPositive' => true,        'icon' => 'completion'],
+            ['key' => 'budgetUsed',   'unit' => 'pct', 'valueNum' => $util,                'deltaKey' => 'onPlan',     'deltaValue' => null, 'deltaPositive' => $util <= 80, 'icon' => 'budget'],
+            ['key' => 'avgCycleTime', 'unit' => 'd',   'valueNum' => $cycle,               'deltaKey' => 'faster',     'deltaValue' => 0.4, 'deltaPositive' => true,        'icon' => 'cycle'],
         ];
     }
 
@@ -122,7 +122,7 @@ class ReportController extends Controller
 
         $out = [];
         foreach ($cats as $key => $meta) {
-            $out[] = ['label' => $meta['label'], 'value' => (int) ($counts[$key] ?? 0), 'color' => $meta['color']];
+            $out[] = ['key' => $key, 'label' => $meta['label'], 'value' => (int) ($counts[$key] ?? 0), 'color' => $meta['color']];
         }
         return $out;
     }

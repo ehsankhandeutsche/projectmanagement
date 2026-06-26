@@ -47,6 +47,7 @@ class TeamController extends Controller
                 'name'       => trim("$u->first_name $u->last_name"),
                 'color'      => Present::userColor((int) $u->id),
                 'role'       => $role['label'],
+                'roleKey'    => $u->role,
                 'jobTitle'   => $u->job_title ?: $role['label'],
                 'department' => $u->department ?: 'General',
                 'email'      => $u->email,

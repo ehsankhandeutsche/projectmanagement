@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import Sidebar from './components/Sidebar'
 import Topbar from './components/Topbar'
 import Login from './components/Login'
@@ -12,18 +13,11 @@ import { api, type AppUser, type ReportsData, type TeamData } from './api'
 import { useFetch } from './hooks'
 import { loadUser, saveUser } from './session'
 import { ErrorState, Loading } from './components/StateView'
+import { greetingDate } from './i18n/format'
 import type { ModuleId } from './types'
 
-const PAGE_TITLES: Record<ModuleId, string> = {
-  dashboard: 'Dashboard',
-  projects: 'Projects',
-  tasks: 'Kanban Board',
-  team: 'Team',
-  reports: 'Reports & Analytics',
-  guide: 'User Guide',
-}
-
 export default function App() {
+  const { t, i18n } = useTranslation()
   const [user, setUser] = useState<AppUser | null>(() => loadUser())
   const [collapsed, setCollapsed] = useState(false)
   const [module, setModule] = useState<ModuleId>('dashboard')
@@ -48,18 +42,10 @@ export default function App() {
     return <Login onLogin={handleLogin} />
   }
 
-  const subtitle: Record<ModuleId, string> = {
-    dashboard: `Welcome back, ${user.name} · ${new Date().toLocaleDateString('en-US', {
-      weekday: 'long',
-      month: 'long',
-      day: 'numeric',
-    })}`,
-    projects: 'Track milestones, budgets and timelines across all projects',
-    tasks: 'Drag task cards between columns to update their status',
-    team: 'Manage team members, roles and availability',
-    reports: 'Performance metrics, burndown charts and analytics',
-    guide: 'New here? Learn ProjectHub end to end',
-  }
+  const subtitle =
+    module === 'dashboard'
+      ? t('pageSubtitle.dashboard', { name: user.name, date: greetingDate(i18n.language) })
+      : t(`pageSubtitle.${module}`)
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-canvas">
@@ -73,8 +59,8 @@ export default function App() {
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <Topbar
-          title={PAGE_TITLES[module]}
-          subtitle={subtitle[module]}
+          title={t(`pageTitle.${module}`)}
+          subtitle={subtitle}
           user={user}
           onSwitchUser={handleSwitchUser}
           onLogout={handleLogout}
@@ -95,15 +81,17 @@ export default function App() {
 
 /** Fetch wrappers for the presentational Team / Reports components. */
 function TeamContainer() {
+  const { t } = useTranslation()
   const { data, loading, error, refetch } = useFetch<TeamData>(() => api.team(), [])
-  if (loading) return <Loading label="Loading team…" />
-  if (error || !data) return <ErrorState message={error ?? 'No data'} onRetry={refetch} />
+  if (loading) return <Loading label={t('common.loading')} />
+  if (error || !data) return <ErrorState message={error ?? t('common.noData')} onRetry={refetch} />
   return <Team data={data} />
 }
 
 function ReportsContainer() {
+  const { t } = useTranslation()
   const { data, loading, error, refetch } = useFetch<ReportsData>(() => api.reports(), [])
-  if (loading) return <Loading label="Loading reports…" />
-  if (error || !data) return <ErrorState message={error ?? 'No data'} onRetry={refetch} />
+  if (loading) return <Loading label={t('common.loading')} />
+  if (error || !data) return <ErrorState message={error ?? t('common.noData')} onRetry={refetch} />
   return <Reports data={data} />
 }

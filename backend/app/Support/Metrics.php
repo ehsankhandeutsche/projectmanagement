@@ -39,23 +39,24 @@ class Metrics
     public static function health(string $status, int $progress): array
     {
         if ($status === 'on_hold') {
-            return self::band('On Hold', '#64748B', '#F8FAFC', '#94A3B8', '#CBD5E1');
+            return self::band('on_hold', 'On Hold', '#64748B', '#F8FAFC', '#94A3B8', '#CBD5E1');
         }
         if ($status === 'completed') {
-            return self::band('Completed', '#16A34A', '#F0FDF4', '#22C55E', '#4ADE80');
+            return self::band('completed', 'Completed', '#16A34A', '#F0FDF4', '#22C55E', '#4ADE80');
         }
         if ($progress >= 70) {
-            return self::band('On Track', '#16A34A', '#F0FDF4', '#22C55E', '#4ADE80');
+            return self::band('on_track', 'On Track', '#16A34A', '#F0FDF4', '#22C55E', '#4ADE80');
         }
         if ($progress >= 40) {
-            return self::band('At Risk', '#D97706', '#FFFBEB', '#F59E0B', '#FCD34D');
+            return self::band('at_risk', 'At Risk', '#D97706', '#FFFBEB', '#F59E0B', '#FCD34D');
         }
-        return self::band('Critical', '#DC2626', '#FEF2F2', '#EF4444', '#F87171');
+        return self::band('critical', 'Critical', '#DC2626', '#FEF2F2', '#EF4444', '#F87171');
     }
 
-    private static function band(string $label, string $valueColor, string $statusBg, string $from, string $to): array
+    private static function band(string $key, string $label, string $valueColor, string $statusBg, string $from, string $to): array
     {
         return [
+            'statusKey'   => $key,
             'status'      => $label,
             'valueColor'  => $valueColor,
             'statusBg'    => $statusBg,

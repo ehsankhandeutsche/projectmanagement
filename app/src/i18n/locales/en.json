@@ -1,0 +1,198 @@
+{
+  "common": {
+    "appName": "Pearls",
+    "appNameSub": "Project Management",
+    "retry": "Retry",
+    "loading": "Loading…",
+    "loadError": "Couldn’t load data",
+    "loadErrorHint": "Make sure the API is running at {{url}} (start it with php artisan serve).",
+    "add": "+ Add",
+    "noData": "No data"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "de": "Deutsch",
+    "uk": "Українська",
+    "ru": "Русский"
+  },
+  "nav": {
+    "signedInAs": "SIGNED IN AS",
+    "dashboard": "Dashboard",
+    "projects": "Projects",
+    "tasks": "Kanban Board",
+    "team": "Team",
+    "reports": "Reports",
+    "guide": "User Guide",
+    "settings": "Settings"
+  },
+  "pageTitle": {
+    "dashboard": "Dashboard",
+    "projects": "Projects",
+    "tasks": "Kanban Board",
+    "team": "Team",
+    "reports": "Reports & Analytics",
+    "guide": "User Guide"
+  },
+  "pageSubtitle": {
+    "dashboard": "Welcome back, {{name}} · {{date}}",
+    "projects": "Track milestones, budgets and timelines across all projects",
+    "tasks": "Drag task cards between columns to update their status",
+    "team": "Manage team members, roles and availability",
+    "reports": "Performance metrics, burndown charts and analytics",
+    "guide": "New here? Learn ProjectHub end to end"
+  },
+  "topbar": {
+    "searchPlaceholder": "Search tasks, projects…",
+    "notifications": "Notifications",
+    "newCount": "{{count}} new",
+    "allCaughtUp": "You’re all caught up.",
+    "switchRole": "SWITCH ROLE VIEW",
+    "myProfile": "My Profile",
+    "settings": "Settings",
+    "signOut": "Sign Out"
+  },
+  "login": {
+    "brandTagline": "Enterprise project management — projects, tasks, teams and insights in one professional workspace.",
+    "welcomeBack": "Welcome back",
+    "subtitle": "Sign in to your ProjectHub workspace",
+    "email": "EMAIL",
+    "password": "PASSWORD",
+    "emailPlaceholder": "you@company.com",
+    "signIn": "Sign In",
+    "quickRolePreview": "QUICK ROLE PREVIEW"
+  },
+  "dashboard": {
+    "activeProjects": "ACTIVE PROJECTS",
+    "dueToday": "DUE TODAY",
+    "teamMembers": "TEAM MEMBERS",
+    "sprintProgress": "SPRINT PROGRESS",
+    "newThisMonth": "+{{count}} this month",
+    "overdue": "{{count}} overdue",
+    "onlineNow": "{{count}} online now",
+    "sprintMeta": "{{name}} · {{count}} days left",
+    "myTasks": "My Tasks",
+    "ofCompleted": "{{completed}} of {{total}} completed",
+    "noMyTasks": "No tasks assigned to you.",
+    "activityFeed": "Activity Feed",
+    "healthMeter": "Project Health Meter",
+    "workload": "Workload Distribution",
+    "workloadSub": "Active tasks per team member",
+    "you": "You",
+    "tasksCount": "{{count}} tasks"
+  },
+  "projects": {
+    "showing": "Showing",
+    "activeProjects": "active projects",
+    "filter": "Filter",
+    "newProject": "+ New Project",
+    "progress": "Progress",
+    "budgetTracker": "BUDGET TRACKER",
+    "ofAllocated": "of {{total}} allocated",
+    "budgetNote": "{{pct}}% used · {{remaining}} remaining",
+    "due": "Due:",
+    "team": "TEAM",
+    "pm": "PM: {{name}}",
+    "lead": "Lead",
+    "noteDeadlineRisk": "Deadline risk — review schedule",
+    "notePaused": "Paused — awaiting client sign-off to resume"
+  },
+  "kanban": {
+    "allTasks": "All Tasks ({{count}})",
+    "myTasks": "My Tasks",
+    "critical": "Critical ({{count}})",
+    "dragHint": "Drag cards to update status",
+    "addTask": "+ Add Task",
+    "donePrefix": "Done {{date}}"
+  },
+  "columns": {
+    "todo": "Backlog",
+    "in_progress": "In Progress",
+    "review": "In Review",
+    "done": "Done"
+  },
+  "team": {
+    "totalMembers": "TOTAL MEMBERS",
+    "onlineNow": "ONLINE NOW",
+    "onLeave": "ON LEAVE",
+    "teams": "TEAMS",
+    "directory": "Team Directory",
+    "membersAcross": "{{members}} members across {{teams}} teams",
+    "activeTasks": "Active tasks",
+    "capacity": "{{pct}}% capacity"
+  },
+  "reports": {
+    "avgVelocity": "Avg Velocity",
+    "completion": "Completion",
+    "budgetUsed": "Budget Used",
+    "avgCycleTime": "Avg Cycle Time",
+    "unitPts": "{{count}} pts",
+    "unitDays": "{{count}}d",
+    "deltaVsLast": "+{{value}}% vs last",
+    "deltaThisSprint": "+{{value}}% this sprint",
+    "deltaOnPlan": "on plan",
+    "deltaFaster": "-{{value}}d faster",
+    "sprintBurndown": "Sprint Burndown",
+    "burndownSub": "Remaining work vs. ideal trajectory",
+    "ideal": "Ideal",
+    "actual": "Actual",
+    "teamVelocity": "Team Velocity",
+    "velocitySub": "Committed vs. completed per sprint",
+    "committed": "Committed",
+    "completed": "Completed",
+    "budgetVsSpend": "Budget vs Spend",
+    "budgetSub": "Spend against allocation by project",
+    "taskDistribution": "Task Distribution",
+    "distributionSub": "Tasks by current status"
+  },
+  "guide": {
+    "title": "User Guide",
+    "subtitle": "Everything new users need to get started with ProjectHub",
+    "openNewTab": "Open in new tab"
+  },
+  "status": {
+    "on_track": "On Track",
+    "at_risk": "At Risk",
+    "critical": "Critical",
+    "on_hold": "On Hold",
+    "completed": "Completed"
+  },
+  "priority": {
+    "critical": "Critical",
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low"
+  },
+  "role": {
+    "super_admin": "Super Admin",
+    "org_admin": "Org Admin",
+    "project_manager": "Project Manager",
+    "team_member": "Team Member",
+    "guest": "Guest"
+  },
+  "workloadTag": {
+    "high": "High",
+    "med": "Med",
+    "low": "Low",
+    "ok": "OK"
+  },
+  "memberStatus": {
+    "online": "Online",
+    "away": "Away",
+    "offline": "Offline"
+  },
+  "activity": {
+    "completed": "completed",
+    "moved": "moved",
+    "commented": "commented on",
+    "assignee_added": "was assigned to",
+    "created": "created",
+    "updated": "updated"
+  },
+  "time": {
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "urgent": "{{label}} · Urgent",
+    "noDueDate": "No due date"
+  }
+}

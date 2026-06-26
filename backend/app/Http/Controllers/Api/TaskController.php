@@ -54,7 +54,7 @@ class TaskController extends Controller
                 'pBg'      => $p['bg'],
                 'assignee' => $t->first_name ? Present::initials($t->first_name, $t->last_name) : '—',
                 'aColor'   => $t->uid ? Present::userColor((int) $t->uid) : '#94A3B8',
-                'due'      => Present::shortDate($t->due_date),
+                'due'      => $t->due_date,   // raw ISO; formatted client-side per locale
                 'tag'      => $tag ?: 'Task',
             ];
         }

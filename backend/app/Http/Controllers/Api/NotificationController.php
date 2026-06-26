@@ -31,7 +31,7 @@ class NotificationController extends Controller
             return [
                 'title'  => $n->title,
                 'body'   => $n->body,
-                'time'   => Present::ago($n->created_at),
+                'at'     => $n->created_at,   // raw timestamp; relative time localized client-side
                 'bg'     => $style['bg'],
                 'accent' => $style['accent'],
                 'read'   => (bool) $n->is_read,
