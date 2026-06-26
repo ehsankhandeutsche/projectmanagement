@@ -1,0 +1,15 @@
+# Environment
+.env
+
+# Node / frontend
+app/node_modules/
+app/dist/
+app/.verify/
+
+# Laravel / backend
+backend/vendor/
+backend/node_modules/
+
+# OS / editor
+.DS_Store
+*.log

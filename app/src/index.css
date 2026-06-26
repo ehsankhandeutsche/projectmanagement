@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    overflow: hidden;
+    background: #eef1f8;
+    color: #1b2d4f;
+  }
+
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.13);
+    border-radius: 4px;
+  }
+}
+
+@layer components {
+  /* Hover affordances mirrored from the original design tokens */
+  .nav-item {
+    transition: background 0.15s;
+  }
+  .nav-item:hover {
+    background: rgba(200, 168, 75, 0.1) !important;
+  }
+  .subnav-item:hover {
+    background: rgba(255, 255, 255, 0.06) !important;
+  }
+  .hover-card {
+    transition: all 0.18s ease;
+  }
+  .hover-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1) !important;
+  }
+  .task-card {
+    transition: all 0.15s ease;
+  }
+  .task-card:hover {
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12) !important;
+    transform: translateY(-1px);
+  }
+  .check-item:hover {
+    background: #f8fafc !important;
+  }
+  .dropdown-item:hover {
+    background: #f8fafc !important;
+  }
+  .role-item:hover {
+    background: #f1f5f9 !important;
+  }
+  .top-btn:hover {
+    background: #f1f5f9 !important;
+  }
+}
